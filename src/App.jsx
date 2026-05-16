@@ -1,7 +1,9 @@
 import Filter from "./components/Filter";
 import MovieList from "./components/MovieList";
+import MovieDetail from "./components/MovieDetail";  // ADD THIS
 import movies from "./data";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
 
 const App = () => {
   const [movieItems, setMovieItems] = useState(movies);
@@ -15,72 +17,44 @@ const App = () => {
     rating: "",
   });
 
-  // const filteredMovies = useMemo(() => {
-  //   return movieItems.filter((movie) => {
-  //     const matchesTitle = movie.title
-  //       .toLowerCase()
-  //       .includes(searchTerm.toLowerCase());
-  //     const matchesRating = Number(movie.rating) >= Number(minRating || 0);
-  //     return matchesTitle && matchesRating;
-  //   });
-  // }, [movieItems, searchTerm, minRating]);
-
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
 
   const handleFormChange = (event) => {
     const { name, value } = event.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleAddMovie = (event) => {
     event.preventDefault();
-
     const newMovie = {
+      id: Date.now(),   // gives each new movie a unique id
       title: formData.title.trim(),
       description: formData.description.trim(),
       posterURL:
         formData.posterURL.trim() ||
         "https://sm.ign.com/ign_pk/cover/a/avatar-gen/avatar-generations_rpge.jpg",
-      rating: Math.max(0, Math.min(5, Number(formData.rating))),
+      rating: Math.max(0, Math.min(10, Number(formData.rating))),
+      trailerURL: "",   // new movies won't have a trailer yet
     };
 
-    if (
-      !newMovie.title ||
-      !newMovie.description ||
-      Number.isNaN(newMovie.rating)
-    ) {
-      return;
-    }
+    if (!newMovie.title || !newMovie.description || Number.isNaN(newMovie.rating)) return;
 
     setMovieItems((prev) => [newMovie, ...prev]);
-    setFormData({
-      title: "",
-      description: "",
-      posterURL: "",
-      rating: "",
-    });
+    setFormData({ title: "", description: "", posterURL: "", rating: "" });
     closeModal();
   };
 
-  return (
+  const HomePage = (
     <div className="min-h-screen bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 px-4 py-8 text-slate-100 md:px-10">
       <div className="mx-auto max-w-6xl rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-2xl md:p-8">
         <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.25em] text-cyan-300">
-              Curated Collection
-            </p>
+            <p className="text-sm uppercase tracking-[0.25em] text-cyan-300">Curated Collection</p>
             <h1 className="mt-2 bg-linear-to-r from-white via-cyan-200 to-fuchsia-200 bg-clip-text text-4xl font-black text-transparent">
               Movie Gallery
             </h1>
-            <p className="mt-2 text-slate-300">
-              Search, filter and manage your favorite movies in a modern
-              dashboard.
-            </p>
+            <p className="mt-2 text-slate-300">Search, filter and manage your favorite movies.</p>
           </div>
           <button
             className="rounded-xl bg-linear-to-r from-cyan-500 to-fuchsia-500 px-5 py-3 font-semibold text-white shadow-lg shadow-fuchsia-500/30 transition hover:scale-[1.02]"
@@ -94,18 +68,18 @@ const App = () => {
           <input
             type="text"
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by movie title..."
             className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2"
           />
           <input
             type="number"
             min="0"
-            max="5"
+            max="10"
             step="0.5"
             value={minRating}
             onChange={(e) => setMinRating(e.target.value)}
-            placeholder="Minimum rating (0 to 5)"
+            placeholder="Minimum rating (0 to 10)"
             className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 outline-none ring-fuchsia-400 transition focus:ring-2"
           />
         </section>
@@ -122,55 +96,16 @@ const App = () => {
           <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-linear-to-br from-slate-900 to-slate-950 p-6 shadow-2xl">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-2xl font-bold text-white">Add New Movie</h2>
-              <button
-                onClick={closeModal}
-                className="rounded-lg border border-white/20 px-3 py-1 text-sm text-slate-300 transition hover:bg-white/10"
-              >
+              <button onClick={closeModal} className="rounded-lg border border-white/20 px-3 py-1 text-sm text-slate-300 transition hover:bg-white/10">
                 Close
               </button>
             </div>
-
             <form className="space-y-4" onSubmit={handleAddMovie}>
-              <input
-                name="title"
-                value={formData.title}
-                onChange={handleFormChange}
-                placeholder="Movie title"
-                className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2"
-                required
-              />
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleFormChange}
-                placeholder="Movie description"
-                rows={4}
-                className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2"
-                required
-              />
-              <input
-                name="posterURL"
-                value={formData.posterURL}
-                onChange={handleFormChange}
-                placeholder="Poster URL (optional)"
-                className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2"
-              />
-              <input
-                type="number"
-                name="rating"
-                value={formData.rating}
-                onChange={handleFormChange}
-                min="0"
-                max="5"
-                step="0.1"
-                placeholder="Rating (0 to 5)"
-                className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2"
-                required
-              />
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-linear-to-r from-cyan-500 to-fuchsia-500 py-3 font-semibold text-white shadow-lg shadow-cyan-500/30 transition hover:scale-[1.01]"
-              >
+              <input name="title" value={formData.title} onChange={handleFormChange} placeholder="Movie title" className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2" required />
+              <textarea name="description" value={formData.description} onChange={handleFormChange} placeholder="Movie description" rows={4} className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2" required />
+              <input name="posterURL" value={formData.posterURL} onChange={handleFormChange} placeholder="Poster URL (optional)" className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2" />
+              <input type="number" name="rating" value={formData.rating} onChange={handleFormChange} min="0" max="10" step="0.1" placeholder="Rating (0 to 10)" className="w-full rounded-xl border border-white/15 bg-slate-800/70 px-4 py-3 outline-none ring-cyan-400 transition focus:ring-2" required />
+              <button type="submit" className="w-full rounded-xl bg-linear-to-r from-cyan-500 to-fuchsia-500 py-3 font-semibold text-white shadow-lg shadow-cyan-500/30 transition hover:scale-[1.01]">
                 Save Movie
               </button>
             </form>
@@ -178,6 +113,13 @@ const App = () => {
         </div>
       )}
     </div>
+  );
+
+  return (
+    <Routes>
+      <Route path="/" element={HomePage} />
+      <Route path="/movie/:id" element={<MovieDetail />} />
+    </Routes>
   );
 };
 

@@ -16,9 +16,10 @@ const MovieList = ({ movies }) => {
         movie{movies.length === 1 ? "" : "s"}
       </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {movies.map((movie, index) => (
+        {movies.map((movie) => (
           <MovieCard
-            key={index}
+            key={movie.id}
+            id={movie.id}
             title={movie.title}
             description={movie.description}
             posterURL={movie.posterURL}

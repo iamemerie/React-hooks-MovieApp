@@ -1,13 +1,6 @@
 import MovieCard from "./MovieCard";
 
 const Filter = ({ movies, title, rating }) => {
-  // if (!movies.length) {
-  //   return (
-  //     <div className="rounded-2xl border border-white/15 bg-slate-900/50 p-8 text-center text-slate-300">
-  //       No movies match your filters yet.
-  //     </div>
-  //   );
-  // }
   const filteredMovies = movies.filter((movie) => {
     const matchesTitle = movie.title
       .toLowerCase()
@@ -24,9 +17,10 @@ const Filter = ({ movies, title, rating }) => {
         movie{filteredMovies.length === 1 ? "" : "s"}
       </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredMovies.map((movie, index) => (
+        {filteredMovies.map((movie) => (
           <MovieCard
-            key={index}
+            key={movie.id}
+            id={movie.id}
             title={movie.title}
             description={movie.description}
             posterURL={movie.posterURL}
